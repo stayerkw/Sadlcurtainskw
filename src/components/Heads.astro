@@ -1,0 +1,24 @@
+---
+// الستارة كما تُرى من فوق: الفرق بين رؤوس الستائر في رسم واحد
+const n = (k: number) => Array.from({ length: k }, (_, i) => i);
+const wave = 'M10 30' + n(14).map((i) => `q10 ${i % 2 ? 26 : -26} 20 0`).join('');
+const pleat = 'M10 42' + n(5).map(() => 'h20c-6-14-5-26-1-26s4 12 3 26c0-18 1-30 5-30s5 12 5 30c-1-14-1-26 3-26s5 12-1 26h22').join('');
+const ring = 'M10 30' + n(7).map((i) => `c8 0 8 ${i % 2 ? 18 : -18} 20 ${i % 2 ? 18 : -18}s12 ${i % 2 ? -18 : 18} 20 ${i % 2 ? -18 : 18}`).join('');
+const rows = [
+  { t: 'ويفي', d: 'موجة واحدة بعمق ثابت', p: wave, on: true },
+  { t: 'كسرات', d: 'حزم مخيطة بينها مسافات', p: pleat },
+  { t: 'حلقات', d: 'قماش يلتف حول ماسورة', p: ring, rod: true },
+  { t: 'رول', d: 'سطح مستوٍ بلا طيات', p: 'M10 30H290' },
+];
+---
+<figure>
+  <figcaption class="text-muted">الستارة كما تُرى من فوق</figcaption>
+  <ul class="mt-3 divide-y divide-line">
+    {rows.map((r) => (
+      <li class="grid items-center gap-x-8 py-3 sm:grid-cols-[14rem_1fr]">
+        <p><b class:list={[r.on && 'text-lg text-teal']}>{r.t}</b><span class="block text-muted">{r.d}</span></p>
+        <svg class="w-full max-w-xl" viewBox="0 0 300 60" aria-hidden="true">{r.rod && <path d="M4 30H296" stroke="#b08d52" stroke-width="3" />}<path d={r.p} fill="none" stroke={r.on ? '#2c4a47' : '#8da099'} stroke-width={r.on ? 4 : 3} stroke-linecap="round" stroke-linejoin="round" /></svg>
+      </li>
+    ))}
+  </ul>
+</figure>

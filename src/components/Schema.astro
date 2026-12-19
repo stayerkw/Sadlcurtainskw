@@ -1,0 +1,41 @@
+---
+import { business } from '../data/business';
+export interface Props {
+  faqs?: { question: string; answer: string }[];
+  breadcrumbs?: { name: string; href: string }[];
+  service?: { name: string; description?: string; image?: string; price?: number };
+  images?: { url: string; caption: string }[];
+  lang?: 'ar' | 'en';
+}
+const { faqs = [], breadcrumbs = [], service, images = [], lang = 'ar' } = Astro.props;
+const site = Astro.site!.toString().replace(/\/$/, '');
+const here = new URL(Astro.url.pathname, Astro.site).toString();
+const store = `${site}/#store`;
+const isEn = lang === 'en';
+
+// لا يُكتب هنا حقل غير مؤكد: الساعات والحسابات تظهر فقط بعد تعبئتها من اللوحة
+const graph: Record<string, unknown>[] = [
+  {
+    '@type': 'HomeGoodsStore', '@id': store, name: business.name, alternateName: ['سدل', business.nameEn],
+    description: isEn ? business.descriptionEn : business.description,
+    url: `${site}/`, logo: `${site}/icon-512.png`, image: `${site}/og-image.jpg`,
+    telephone: `+965${business.phone}`, currenciesAccepted: 'KWD',
+    address: { '@type': 'PostalAddress', streetAddress: [business.unit, business.street].filter(Boolean).join('، '), addressLocality: business.locality, addressCountry: 'KW' },
+    areaServed: { '@type': 'Country', name: 'Kuwait' }, hasMap: business.mapUrl,
+    ...(business.openingHours.length ? { openingHours: business.openingHours } : {}),
+    ...(business.sameAs.length ? { sameAs: business.sameAs } : {}),
+  },
+  { '@type': 'WebSite', '@id': `${site}/#website`, url: `${site}/`, name: business.name, alternateName: ['سدل', business.nameEn], inLanguage: ['ar-KW', 'en'], publisher: { '@id': store } },
+];
+if (breadcrumbs.length > 1) graph.push({ '@type': 'BreadcrumbList', itemListElement: breadcrumbs.map((b, i) => ({ '@type': 'ListItem', position: i + 1, name: b.name, item: new URL(b.href, Astro.site).toString() })) });
+if (faqs.length) graph.push({ '@type': 'FAQPage', '@id': `${here}#faq`, mainEntity: faqs.map((f) => ({ '@type': 'Question', name: f.question, acceptedAnswer: { '@type': 'Answer', text: f.answer } })) });
+if (service) graph.push({
+  '@type': 'Service', '@id': `${here}#service`, name: service.name, url: here, provider: { '@id': store }, areaServed: { '@type': 'Country', name: 'Kuwait' },
+  ...(service.description ? { description: service.description } : {}),
+  ...(service.image ? { image: service.image } : {}),
+  // سعر المتر الطولي، وهو ظاهر في الصفحة نفسها
+  ...(service.price ? { offers: { '@type': 'Offer', priceCurrency: 'KWD', priceSpecification: { '@type': 'UnitPriceSpecification', price: service.price, priceCurrency: 'KWD', unitCode: 'MTR' } } } : {}),
+});
+for (const im of images) graph.push({ '@type': 'ImageObject', contentUrl: im.url, caption: im.caption, creator: { '@type': 'Organization', name: business.name, url: `${site}/` }, creditText: business.name, copyrightNotice: `© ${business.name}` });
+---
+<script is:inline type="application/ld+json" set:html={JSON.stringify({ '@context': 'https://schema.org', '@graph': graph }).replace(/</g, '\\u003c')} />

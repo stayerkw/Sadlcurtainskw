@@ -1,0 +1,30 @@
+---
+import { Image, getImage } from 'astro:assets';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Breadcrumbs from '../../components/Breadcrumbs.astro';
+import Icon from '../../components/Icon.astro';
+import { liveWorks, livePages } from '../../lib/content';
+import { waAbout } from '../../data/business';
+export async function getStaticPaths() {
+  return (await liveWorks()).map((work) => ({ params: { id: work.id }, props: { work } }));
+}
+const { work } = Astro.props;
+const d = work.data;
+const type = (await livePages('type')).find((t) => t.id === d.type);
+const alt = d.imageAlt ?? d.title;
+const crumbs = [{ name: 'الرئيسية', href: '/' }, { name: 'أعمالنا', href: '/aamalna/' }, { name: d.title, href: `/aamalna/${work.id}/` }];
+const og = (await getImage({ src: d.images[0], width: 1200, format: 'jpg' })).src;
+const where = [d.room, d.area].filter(Boolean).join('، ');
+---
+<BaseLayout title={d.seoTitle ?? d.title} description={d.description || `${d.title}${where ? `، ${where}` : ''}. ستائر ويفي تفصيل وتركيب في الكويت.`} ogImage={og} breadcrumbs={crumbs} images={d.images.map((im, i) => ({ url: new URL(im.src, Astro.site).toString(), caption: i ? `${alt}، صورة ${i + 1}` : alt }))}>
+  <div class="wrap pb-16 pt-5">
+    <Breadcrumbs items={crumbs} />
+    <h1 class="mt-4">{d.title}</h1>
+    {d.description && <p class="lead mt-3">{d.description}</p>}
+    <p class="mt-3">{type && <a class="link" href={`/${type.id}/`}>{type.data.title}</a>}{type && where && '، '}{where}</p>
+    <a class="btn btn-wa mt-5" href={waAbout(d.title)} target="_blank" rel="noopener"><Icon name="whatsapp" class="h-5 w-5" />أريد ستارة مثلها</a>
+    <div class="mt-8 grid gap-4 md:grid-cols-2">
+      {d.images.map((im, i) => <Image class="w-full rounded-lg" src={im} alt={i ? `${alt}، صورة ${i + 1}` : alt} widths={[480, 800, 1200]} sizes="(min-width: 768px) 50vw, 100vw" loading={i ? 'lazy' : 'eager'} fetchpriority={i ? 'auto' : 'high'} />)}
+    </div>
+  </div>
+</BaseLayout>

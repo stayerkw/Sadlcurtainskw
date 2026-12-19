@@ -1,0 +1,8 @@
+---
+// أيقونات الموقع مرسومة بسماكة واحدة (1.7) وأطراف مستديرة مثل الشعار. نسخ SVG منفصلة في مجلد brand/icons
+import { icons } from '../lib/icons';
+export interface Props { name: keyof typeof icons; class?: string }
+const { name, class: c = 'h-6 w-6' } = Astro.props;
+const i = icons[name];
+---
+<svg aria-hidden="true" class={c} viewBox="0 0 24 24" {...(i.solid ? { fill: 'currentColor' } : { fill: 'none', stroke: 'currentColor', 'stroke-width': 1.7, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' })} set:html={i.d} />

@@ -1,0 +1,36 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Art from '../../components/Art.astro';
+import FAQ from '../../components/FAQ.astro';
+import Icon from '../../components/Icon.astro';
+import { business, fullAddressEn, prices, waEn } from '../../data/business';
+const types = [
+  ['wave', 'Linen wave', 'Matte, calm folds and filtered light. The usual choice for living rooms.'],
+  ['sheer', 'Sheer wave', 'Soft daylight and daytime privacy. Needs a second layer at night.'],
+  ['blackout', 'Blackout wave', 'For bedrooms, with the sides returned to the wall so light does not leak in.'],
+  ['double', 'Double track', 'Sheer for the day and a heavier fabric for the night. Needs about 25 cm of depth.'],
+];
+const faqs = [
+  { question: 'What are wave curtains?', answer: 'Curtains on a track with evenly spaced gliders. The fabric falls in one continuous wave, with no sewn pleats. They are also called S-fold or ripple-fold curtains.' },
+  { question: 'How much do wave curtains cost in Kuwait?', answer: `KD ${prices.single} per running metre for a single track and KD ${prices.double} for a double track. The price covers the fabric, track and tailoring. Installation is KD ${prices.install} per curtain, or free when you order ${prices.freeFrom} or more.` },
+  { question: 'How much space do they need?', answer: 'About 12 to 15 cm from the wall for a single track and about 25 cm for a double track.' },
+  { question: 'Where are you?', answer: `${fullAddressEn}. Please call before you visit.` },
+];
+---
+<BaseLayout lang="en" title="Wave curtains in Kuwait, made to measure" description={`Made-to-measure wave curtains in Kuwait: linen, sheer and blackout, from KD ${prices.single} per running metre. Katara Complex, Al Dajeej. Call or WhatsApp +965 ${business.phone}.`} alternate="/" faqs={faqs} service={{ name: 'Wave curtains', description: 'Made-to-measure wave curtains in Kuwait' }}>
+  <div class="wrap pb-12 pt-8 md:pt-14">
+    <h1>Wave curtains in Kuwait, made for your window</h1>
+    <p class="lead mt-3">One even wave from ceiling to floor. Send a photo of the wall with its rough width and we reply with fabrics that suit the room. From KD {prices.single} per running metre.</p>
+    <div class="mt-6 flex flex-wrap gap-3"><a class="btn btn-wa" href={waEn()} target="_blank" rel="noopener"><Icon name="whatsapp" class="h-5 w-5" />Message us on WhatsApp</a><a class="btn btn-dark hidden md:inline-flex" href={business.tel}><Icon name="phone" class="h-5 w-5" />Call {business.phone}</a></div>
+  </div>
+  <div class="pb-10 pt-4">
+    <h2 class="wrap pb-6">Fabrics and tracks</h2>
+    <ul class="hang">{types.map(([a, t, p]) => <li><Art art={a} /><b>{t}</b><span class="text-muted">{p}</span></li>)}</ul>
+  </div>
+  <div class="bg-white"><div class="wrap section grid gap-12 md:grid-cols-2">
+    <div class="prose-ar"><h2 class="!mt-0">How to measure</h2>
+      <ul><li><b>Width:</b> frame edge to frame edge, plus 15 to 20 cm on each side.</li><li><b>Height:</b> ceiling to floor at the right, middle and left.</li><li><b>Depth:</b> the clear space in front of the window, including handles and AC units.</li></ul>
+      <p>Your numbers are enough for a price. We confirm the final measurement before cutting any fabric.</p></div>
+    <FAQ faqs={faqs} title="Questions" />
+  </div></div>
+</BaseLayout>

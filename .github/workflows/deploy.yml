@@ -1,0 +1,85 @@
+name: نشر الموقع
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+  # بناء يومي 6:40 صباحًا بتوقيت الكويت يُظهر الأعمال المجدولة
+  schedule:
+    - cron: "40 3 * * *"
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    outputs:
+      ready: ${{ steps.ready.outputs.ready }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: pages
+        uses: actions/configure-pages@v5
+        continue-on-error: true
+      # لا يُنشر الموقع إلا على دومينه. قبل ربطه تتوقف الخطوات هنا بهدوء،
+      # لأن GitHub يعرض المستودع بلا دومين داخل دومين موقع الحساب الرئيسي
+      - id: ready
+        env:
+          HOST: ${{ steps.pages.outputs.host }}
+          BASE: ${{ steps.pages.outputs.base_path }}
+        run: |
+          if [ "$HOST" = "sadlcurtainskw.com" ] && [ -z "${BASE%/}" ]; then
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "::notice::لم يُنشر الموقع بعد: اربط sadlcurtainskw.com من Settings ثم Pages، ثم شغّل «نشر الموقع» من Actions"
+          fi
+      - if: steps.ready.outputs.ready == 'true'
+        uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - if: steps.ready.outputs.ready == 'true'
+        run: npm ci
+      - if: steps.ready.outputs.ready == 'true'
+        uses: actions/cache@v4
+        with:
+          path: node_modules/.astro
+          key: astro-${{ github.sha }}
+          restore-keys: astro-
+      - if: steps.ready.outputs.ready == 'true'
+        run: npm run build
+        env:
+          BASE_PATH: ${{ steps.pages.outputs.base_path }}
+      # يمنع النشر إذا خرجت صفحة عن عرض الجوال أو اختفى شريط التواصل
+      - if: steps.ready.outputs.ready == 'true'
+        run: npx playwright install --with-deps --only-shell chromium
+      - if: steps.ready.outputs.ready == 'true'
+        run: npm run check:mobile
+      - if: steps.ready.outputs.ready == 'true'
+        uses: actions/upload-pages-artifact@v3
+        with: { path: ./dist }
+
+  deploy:
+    needs: build
+    if: needs.build.outputs.ready == 'true'
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
+
+  # GitHub يوقف الجدول بعد 60 يومًا بلا تعديلات؛ هذه الخطوة تبقيه فعالًا
+  keepalive:
+    if: github.event_name == 'schedule'
+    runs-on: ubuntu-latest
+    continue-on-error: true
+    permissions: { actions: write }
+    steps:
+      - run: gh api -X PUT "repos/${{ github.repository }}/actions/workflows/deploy.yml/enable"
+        env: { GH_TOKEN: "${{ github.token }}" }

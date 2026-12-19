@@ -1,0 +1,32 @@
+---
+import Logo from './Logo.astro';
+import { business, fullAddress, fullAddressEn, waGeneral, waEn } from '../data/business';
+import { livePages } from '../lib/content';
+export interface Props { lang?: 'ar' | 'en' }
+const isEn = Astro.props.lang === 'en';
+const types = await livePages('type');
+const others = [...(await livePages('service')), ...(await livePages('room')), ...(await livePages('guide'))];
+---
+<footer class="bg-teal pb-20 text-white md:pb-0">
+  <div class="wrap grid gap-10 py-12 grid-cols-2 md:grid-cols-[1.2fr_1fr_1fr]">
+    <div class="col-span-2 md:col-span-1">
+      <Logo class="h-16 w-auto" light />
+      <address class="mt-4 not-italic leading-8">
+        <a class="underline underline-offset-4" href={business.mapUrl} target="_blank" rel="noopener">{isEn ? fullAddressEn : fullAddress}</a><br />
+        {isEn ? 'Phone: ' : 'هاتف: '}<a class="font-semibold" dir="ltr" href={business.tel}>{business.phone}</a><br />
+        <a class="font-semibold" href={isEn ? waEn() : waGeneral()} target="_blank" rel="noopener">{isEn ? 'WhatsApp' : 'واتساب'}</a>
+        {business.openingHoursText && !isEn && <><br />{business.openingHoursText}</>}
+        {business.instagram && <><br /><a href={business.instagram} target="_blank" rel="noopener">{isEn ? 'Instagram' : 'إنستغرام'}</a></>}
+      </address>
+    </div>
+    {isEn ? (
+      <ul class="leading-9"><li><a href="/en/">Wave curtains in Kuwait</a></li><li><a href="/" lang="ar" hreflang="ar">العربية</a></li></ul>
+    ) : (
+      <>
+        <ul class="leading-9">{types.map((p) => <li><a class="hover:underline" href={`/${p.id}/`}>{p.data.title}</a></li>)}</ul>
+        <ul class="leading-9">{others.map((p) => <li><a class="hover:underline" href={`/${p.id}/`}>{p.data.title}</a></li>)}<li><a class="hover:underline" href="/tawasol/">العنوان والتواصل</a></li></ul>
+      </>
+    )}
+  </div>
+  <p class="wrap border-t border-white/20 py-4 text-sm text-white/85">© {new Date().getFullYear()} {isEn ? business.nameEn : business.name}</p>
+</footer>

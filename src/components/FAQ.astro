@@ -1,0 +1,17 @@
+---
+export interface Props { faqs: { question: string; answer: string }[]; title?: string }
+const { faqs, title = 'أسئلة شائعة' } = Astro.props;
+---
+{faqs.length > 0 && (
+  <section>
+    <h2>{title}</h2>
+    <div class="mt-4 max-w-2xl divide-y divide-line border-y border-line">
+      {faqs.map((f) => (
+        <details class="faq-item">
+          <summary>{f.question}</summary>
+          <p class="pb-4 text-muted">{f.answer}</p>
+        </details>
+      ))}
+    </div>
+  </section>
+)}

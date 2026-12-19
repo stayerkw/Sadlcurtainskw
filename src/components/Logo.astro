@@ -1,0 +1,16 @@
+---
+// الشعار: سكة تنزل منها ثلاث طيات كل واحدة أطول من التي قبلها (القماش وهو يُسدل)، ومعها كلمة «سدل» مرسومة لا مكتوبة بخط جاهز
+export interface Props { word?: boolean; class?: string; light?: boolean }
+const { word = true, class: c, light = false } = Astro.props;
+const a = light ? '#fff' : '#2c4a47', b = light ? '#d8bd8a' : '#b08d52';
+---
+<svg class={c} viewBox={word ? '0 0 640 256' : '24 20 208 216'} aria-hidden="true" focusable="false">
+  <path fill={b} d="M40 28H216A12 12 0 0 1 216 52H40A12 12 0 0 1 40 28Z" transform={word ? 'translate(392 0)' : undefined} />
+  <path fill={a} d="M172 66H224V110A26 26 0 0 1 172 110ZM102 66H154V156A26 26 0 0 1 102 156ZM32 66H84V202A26 26 0 0 1 32 202Z" transform={word ? 'translate(392 0)' : undefined} />
+  {word && (
+    <g fill="none" stroke={a} stroke-width="23" stroke-linecap="round" stroke-linejoin="round" transform="translate(-52 22)">
+      <path d="M404 112V142A20 20 0 0 1 364 142V118M364 142A20 20 0 0 1 324 142V118M324 142A20 20 0 0 1 304 162H206M244 92C272 98 290 118 290 142A20 20 0 0 1 270 162" />
+      <path d="M160 22V162A39 39 0 0 1 82 162V146" />
+    </g>
+  )}
+</svg>

@@ -1,0 +1,15 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Art from '../../components/Art.astro';
+import { liveWorks } from '../../lib/content';
+import { waGeneral } from '../../data/business';
+const works = await liveWorks();
+---
+<BaseLayout title="أعمالنا في ستائر الويفي" description="صور ستائر ويفي فصّلناها وركّبناها في الكويت، مع قماش كل ستارة ومكانها." noindex={works.length === 0}>
+  <div class="wrap pb-16 pt-8">
+    <h1>أعمالنا</h1>
+    {works.length === 0
+      ? <p class="lead mt-3">نجهّز صور الأعمال. إلى ذلك الحين، <a class="link" href={waGeneral()} target="_blank" rel="noopener">اطلب صوراً على واتساب</a> للنوع الذي تريده.</p>
+      : <ul class="mt-8 grid grid-cols-2 gap-x-4 gap-y-8 md:grid-cols-3">{works.map((w, i) => <li><a href={`/aamalna/${w.id}/`}><Art image={w.data.images[0]} alt={w.data.imageAlt ?? w.data.title} eager={i === 0} sizes="(min-width: 768px) 33vw, 50vw" /><span class="mt-2 block font-semibold">{w.data.title}</span></a></li>)}</ul>}
+  </div>
+</BaseLayout>

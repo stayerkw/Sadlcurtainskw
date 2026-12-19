@@ -1,0 +1,63 @@
+---
+import '../styles/global.css';
+import { waSrcScript } from '../lib/wa-src';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import Schema from '../components/Schema.astro';
+import FloatingContact from '../components/FloatingContact.astro';
+import { business } from '../data/business';
+import type { Props as SchemaProps } from '../components/Schema.astro';
+
+export interface Props extends Omit<SchemaProps, 'lang'> {
+  title: string; description?: string; noindex?: boolean; ogImage?: string;
+  lang?: 'ar' | 'en';
+  /** الصفحة المقابلة باللغة الأخرى، تُربط بـ hreflang في الاتجاهين */
+  alternate?: string;
+}
+const { title, description, noindex = false, ogImage, lang = 'ar', alternate, ...schema } = Astro.props;
+const isEn = lang === 'en';
+const brand = isEn ? business.nameEn : business.name;
+const withBrand = `${title} | ${brand}`;
+const fullTitle = title.includes(brand) || withBrand.length > 68 ? title : withBrand;
+const desc = description?.trim() || (isEn ? business.descriptionEn : business.description);
+const canonical = new URL(Astro.url.pathname, Astro.site);
+const alt = alternate ? new URL(alternate, Astro.site) : undefined;
+const arUrl = isEn ? alt : canonical, enUrl = isEn ? canonical : alt;
+---
+<!doctype html>
+<html lang={isEn ? 'en' : 'ar-KW'} dir={isEn ? 'ltr' : 'rtl'}>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={desc} />
+    <link rel="canonical" href={canonical} />
+    <meta name="robots" content={noindex ? 'noindex, follow' : 'index, follow, max-image-preview:large, max-snippet:-1'} />
+    {!noindex && alt && arUrl && <link rel="alternate" hreflang="ar-KW" href={arUrl} />}
+    {!noindex && alt && enUrl && <link rel="alternate" hreflang="en" href={enUrl} />}
+    {!noindex && alt && arUrl && <link rel="alternate" hreflang="x-default" href={arUrl} />}
+    <meta name="theme-color" content="#2c4a47" />
+    <link rel="icon" href="/favicon.ico" sizes="48x48" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/site.webmanifest" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={desc} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:locale" content={isEn ? 'en_US' : 'ar_KW'} />
+    <meta property="og:site_name" content={brand} />
+    <meta property="og:image" content={new URL(ogImage ?? '/og-image.jpg', Astro.site)} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <Schema {...schema} lang={lang} />
+  </head>
+  <body class="flex min-h-screen flex-col">
+    <Header lang={lang} switchHref={alternate} />
+    <main class="flex-1"><slot /></main>
+    <Footer lang={lang} />
+    <FloatingContact lang={lang} />
+    <script is:inline set:html={waSrcScript(brand)} />
+    {/* تجهيز الصفحة التالية عند لمس الرابط: تنقل أسرع داخل الموقع، والمتصفحات الأخرى تتجاهله */}
+    <script is:inline type="speculationrules" set:html={JSON.stringify({ prefetch: [{ where: { and: [{ href_matches: '/*' }, { not: { href_matches: '/admin/*' } }] }, eagerness: 'conservative' }] })} />
+  </body>
+</html>

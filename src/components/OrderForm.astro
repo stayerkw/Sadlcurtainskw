@@ -1,0 +1,32 @@
+---
+// نموذج الطلب: يكتب رسالة واتساب جاهزة بالمقاس والنوع. لا يُرسل ولا يُحفظ أي شيء في الموقع
+import { business, waGeneral } from '../data/business';
+import { livePages } from '../lib/content';
+import Icon from './Icon.astro';
+export interface Props { selected?: string }
+const types = await livePages('type');
+const { selected } = Astro.props;
+---
+<form id="order" class="grid gap-4 content-start border-t-[5px] border-rail bg-white p-5 sm:grid-cols-2 sm:p-7" action={waGeneral()} method="get" target="_blank" aria-labelledby="order-h" data-wa={business.whatsapp} data-name={business.name}>
+  <h2 id="order-h" class="sm:col-span-2">اطلب سعر ستارتك</h2>
+  <div class="field"><label for="o-type">القماش</label>
+    <select id="o-type" name="type"><option value="لم أحدد بعد">لم أحدد بعد، أريد نصيحة</option>{types.map((t) => <option selected={t.data.title === selected}>{t.data.title}</option>)}</select></div>
+  <div class="field"><label for="o-room">المكان</label>
+    <select id="o-room" name="room"><option>صالة</option><option>غرفة نوم</option><option>مجلس أو ديوانية</option><option>مكتب</option><option>مكان آخر</option></select></div>
+  <div class="field"><label for="o-w">عرض النافذة بالسنتيمتر</label><input id="o-w" name="w" type="text" inputmode="numeric" pattern="[0-9٠-٩]{2,4}" title="رقم بالسنتيمتر، مثل 250" autocomplete="off" /></div>
+  <div class="field"><label for="o-h">الارتفاع بالسنتيمتر</label><input id="o-h" name="h" type="text" inputmode="numeric" pattern="[0-9٠-٩]{2,4}" title="رقم بالسنتيمتر، مثل 280" autocomplete="off" /></div>
+  <div class="field"><label for="o-n">عدد النوافذ</label><input id="o-n" name="n" type="text" inputmode="numeric" pattern="[0-9٠-٩]{1,3}" title="رقم، مثل 3" autocomplete="off" /></div>
+  <div class="flex items-end"><button type="submit" class="btn btn-wa w-full"><Icon name="whatsapp" class="h-5 w-5" />أرسل الطلب على واتساب</button></div>
+  <p class="text-muted sm:col-span-2">لا تعرف المقاس؟ اترك الخانات فارغة وأرسل صورة النافذة. <a class="link" href="/wave-qiyas/">طريقة القياس</a></p>
+</form>
+<script is:inline>
+  document.getElementById('order').addEventListener('submit', function (e) {
+    e.preventDefault();
+    var f = e.target, d = new FormData(f), v = function (k) { return String(d.get(k) || '').trim(); };
+    var t = ['مرحباً ' + f.dataset.name + '، أريد سعر ستارة ويفي.', 'القماش: ' + v('type'), 'المكان: ' + v('room')];
+    if (v('w') || v('h')) t.push('المقاس التقريبي: العرض ' + (v('w') || '؟') + ' سم، الارتفاع ' + (v('h') || '؟') + ' سم');
+    if (v('n')) t.push('عدد النوافذ: ' + v('n'));
+    var u = 'https://wa.me/' + f.dataset.wa + '?text=' + encodeURIComponent(t.join('\n'));
+    window.open(u, '_blank', 'noopener');
+  });
+</script>

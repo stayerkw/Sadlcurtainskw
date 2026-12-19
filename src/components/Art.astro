@@ -1,0 +1,11 @@
+---
+import { Image } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
+import { artSvg, artFor } from '../lib/art';
+// صورة حقيقية إن وُجدت، وإلا الرسم. الصورة الأولى في الصفحة فقط تأخذ eager حتى لا يتأخر LCP
+export interface Props { image?: ImageMetadata; alt?: string; art?: string; eager?: boolean; sizes?: string }
+const { image, alt = '', art, eager = false, sizes = '(min-width: 768px) 25vw, 50vw' } = Astro.props;
+---
+{image
+  ? <Image class="pic" src={image} alt={alt} widths={[320, 480, 720, 960]} sizes={sizes} loading={eager ? 'eager' : 'lazy'} fetchpriority={eager ? 'high' : 'auto'} />
+  : <Fragment set:html={artSvg(artFor(art), alt || undefined)} />}

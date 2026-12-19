@@ -1,0 +1,103 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Window from '../components/Window.astro';
+import Art from '../components/Art.astro';
+import FAQ from '../components/FAQ.astro';
+import Icon from '../components/Icon.astro';
+import Heads from '../components/Heads.astro';
+import OrderForm from '../components/OrderForm.astro';
+import { business, fullAddress, prices, waGeneral } from '../data/business';
+import { livePages, liveWorks } from '../lib/content';
+
+const types = await livePages('type');
+const services = await livePages('service');
+const rooms = await livePages('room');
+const works = (await liveWorks()).slice(0, 4);
+const guides = await livePages('guide');
+const places = [...rooms, ...guides];
+const placeIcon = { 'wave-ghoraf-nom': 'bed', 'wave-salat': 'sofa', 'wave-qiyas': 'measure', 'wave-aw-kasrat': 'compare' } as const;
+const steps = [
+  ['أرسل صورة الجدار', 'كاملاً مع السقف، على واتساب. مقاس تقريبي يكفي.'],
+  ['نؤكد القياس معك', 'طول السكة والارتفاع، وعمق بيت الستارة إن وُجد.'],
+  ['اختر القماش', 'ضع العينة على النافذة وانظر إليها الظهر ثم بعد المغرب.'],
+  ['نفصّل ونركّب', 'جرّب السحب بنفسك قبل أن يغادر الفني.'],
+];
+const faqs = [
+  { question: 'ما هي ستائر الويفي؟', answer: 'ستارة قماش تتحرك على سكة بعلّاقات متساوية البعد، فتنزل في موجات بعمق واحد من السقف إلى الأرض بلا كسرات مخيطة.' },
+  { question: 'كم سعر ستائر الويفي؟', answer: `${prices.single} د.ك للمتر الطولي بخط واحد، و${prices.double} د.ك بخطين، ويشمل السعر القماش والسكة والتفصيل. التركيب ${prices.install} د.ك لكل ستارة، ومجاني عند طلب ${prices.freeFrom} ستائر أو أكثر.` },
+  { question: 'كم تحتاج الستارة من مساحة أمام النافذة؟', answer: 'من 12 إلى 15 سم لخط واحد، ونحو 25 سم لخطين.' },
+  { question: 'أين محلكم؟', answer: `${fullAddress}. اتصل على ${business.phone} قبل الزيارة.` },
+];
+---
+<BaseLayout title="ستائر ويفي في الكويت" description={`ستائر ويفي في الكويت من ${business.name}: كتان وشيفون وبلاك اوت، تفصيل وتركيب. المتر الطولي من ${prices.single} د.ك. مجمع كتارا بالضجيج، اتصال وواتساب ${business.phone}.`} faqs={faqs} alternate="/en/">
+  <section>
+    <div class="wrap grid items-end gap-x-14 gap-y-3 pb-7 pt-7 md:grid-cols-[1.15fr_1fr] md:pb-10 md:pt-12">
+      <h1>ستائر ويفي على مقاس نافذتك</h1>
+      <div>
+        <p class="lead">نفصّلها ونركّبها في الكويت، من الكتان والشيفون والبلاك اوت. جرّب القماش هنا وافتح الستارة.</p>
+        <div class="mt-5 hidden flex-wrap gap-3 md:flex">
+          <a class="btn btn-wa" href={waGeneral()} target="_blank" rel="noopener"><Icon name="whatsapp" class="h-5 w-5" />راسلنا على واتساب</a>
+          <a class="btn btn-line" href="#order">اطلب السعر</a>
+        </div>
+      </div>
+    </div>
+    <Window />
+  </section>
+
+  <section class="pb-10 pt-10 md:pt-14">
+    <h2 class="wrap pb-6">الأقمشة والخطوط</h2>
+    <ul class="hang">
+      {types.map((t) => (
+        <li><a href={`/${t.id}/`}><Art image={t.data.image} alt={t.data.image ? t.data.imageAlt ?? t.data.title : ''} art={t.data.art} /><b>{t.data.title}</b><span class="text-muted">{t.data.line}</span></a></li>
+      ))}
+    </ul>
+  </section>
+
+  <section class="wrap pb-14 pt-4 md:pb-20">
+    <h2>الأسعار</h2>
+    <dl class="price mt-5 max-w-3xl">
+      <div><dt>خط واحد<span>كتان أو شيفون أو بلاك اوت</span></dt><dd>{prices.single} <small>د.ك للمتر الطولي</small></dd></div>
+      <div><dt>خطان<span>شيفون مع كتان، أو شيفون مع بلاك اوت</span></dt><dd>{prices.double} <small>د.ك للمتر الطولي</small></dd></div>
+      <div><dt>التركيب<span>مجاني عند طلب {prices.freeFrom} ستائر أو أكثر</span></dt><dd>{prices.install} <small>د.ك للستارة</small></dd></div>
+    </dl>
+    <p class="mt-4 text-muted">السعر شامل القماش والسكة والتفصيل، والارتفاع لا يغيّره. <a class="link" href="/wave-qiyas/">احسب سعر نافذتك</a></p>
+  </section>
+
+  <section class="bg-white py-14 md:py-24"><div class="wrap grid gap-x-16 gap-y-10 lg:grid-cols-[1fr_1.25fr]">
+    <div class="prose-ar">
+      <h2 class="!mt-0">ما الذي يجعلها ويفي؟</h2>
+      <p>العلّاقات على السكة متباعدة بالمقدار نفسه، وفي رأس القماش شريط يثنيه مرة لليمين ومرة لليسار. لذلك تنزل الموجة متساوية من أول الجدار إلى آخره.</p>
+      <p>تحتاج إلى فراغ من 12 إلى 15 سم أمام النافذة. إن كان المكان أضيق، اقرأ <a href="/wave-aw-kasrat/">متى لا يناسبك الويفي</a>.</p>
+      {services.length > 0 && <p>للتفاصيل: {services.map((s, i) => <>{i > 0 && ' و'}<a href={`/${s.id}/`}>{s.data.title}</a></>)}.</p>}
+    </div>
+    <Heads />
+  </div></section>
+
+  {works.length > 0 && (
+    <section class="pt-14"><div class="wrap">
+      <h2>من أعمالنا</h2>
+      <ul class="mt-6 grid grid-cols-2 gap-4 md:grid-cols-4">
+        {works.map((w) => <li><a href={`/aamalna/${w.id}/`}><Art image={w.data.images[0]} alt={w.data.imageAlt ?? w.data.title} /><span class="mt-2 block font-semibold">{w.data.title}</span></a></li>)}
+      </ul>
+      <p class="mt-6"><a class="link" href="/aamalna/">كل الأعمال</a></p>
+    </div></section>
+  )}
+
+  <section class="py-12 md:py-20"><div class="wrap grid gap-x-16 gap-y-12 lg:grid-cols-[1.3fr_1fr]">
+    <OrderForm />
+    <div>
+      <h2>خطوات الطلب</h2>
+      <ol class="steps mt-3">{steps.map(([t, d]) => <li><span><b class="block">{t}</b><span class="text-muted">{d}</span></span></li>)}</ol>
+    </div>
+  </div></section>
+
+  <section class="bg-white pb-20 pt-14"><div class="wrap grid gap-x-16 gap-y-12 md:grid-cols-[1fr_1.3fr]">
+    <div>
+      <h2>قبل أن تقرر</h2>
+      <ul class="mt-4 border-t border-line">
+        {places.map((r) => <li class="border-b border-line"><a class="flex items-center gap-4 py-4" href={`/${r.id}/`}><Icon name={placeIcon[r.id as keyof typeof placeIcon] ?? 'wave'} class="h-8 w-8 shrink-0 text-brass" /><span><b class="block">{r.data.title}</b><span class="text-muted">{r.data.line}</span></span></a></li>)}
+      </ul>
+    </div>
+    <FAQ faqs={faqs} title="أسئلة شائعة" />
+  </div></section>
+</BaseLayout>

@@ -1,0 +1,24 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Breadcrumbs from '../components/Breadcrumbs.astro';
+import Icon from '../components/Icon.astro';
+import OrderForm from '../components/OrderForm.astro';
+import { business, fullAddress, waGeneral } from '../data/business';
+const crumbs = [{ name: 'الرئيسية', href: '/' }, { name: 'العنوان والتواصل', href: '/tawasol/' }];
+---
+<BaseLayout title="محل ستائر ويفي في الضجيج، مجمع كتارا" description={`عنوان ${business.name}: مجمع كتارا، الضجيج، الكويت. اتصال وواتساب ${business.phone}. أرسل صورة النافذة ومقاسها لتحصل على السعر.`} breadcrumbs={crumbs}>
+  <div class="wrap pt-5"><Breadcrumbs items={crumbs} /></div>
+  <div class="wrap grid gap-12 pb-16 pt-5 lg:grid-cols-[1fr_1.2fr]">
+    <div>
+      <h1>محل ستائر ويفي في الضجيج</h1>
+      <p class="lead mt-3">أحضر معك صورة النافذة ومقاسها التقريبي، وقطعة من قماش الكنب أو صورة له إن أردت لوناً يناسبه.</p>
+      <ul class="mt-7 space-y-5">
+        <li class="flex gap-4"><Icon name="pin" class="mt-1 h-7 w-7 shrink-0 text-brass" /><span><b class="block">{fullAddress}</b><a class="link" href={business.mapUrl} target="_blank" rel="noopener">افتح الخريطة</a></span></li>
+        {business.openingHoursText && <li class="flex gap-4"><Icon name="clock" class="mt-1 h-7 w-7 shrink-0 text-brass" /><b>{business.openingHoursText}</b></li>}
+        <li class="flex gap-4"><Icon name="phone" class="mt-1 h-7 w-7 shrink-0 text-brass" /><span><b class="block">اتصال</b><a class="link" dir="ltr" href={business.tel}>{business.phone}</a></span></li>
+        <li class="flex gap-4"><Icon name="whatsapp" class="mt-1 h-7 w-7 shrink-0 text-brass" /><span><b class="block">واتساب</b><a class="link" href={waGeneral()} target="_blank" rel="noopener">أرسل رسالة</a></span></li>
+      </ul>
+    </div>
+    <OrderForm />
+  </div>
+</BaseLayout>
