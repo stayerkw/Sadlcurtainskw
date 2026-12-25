@@ -1,3 +1,7 @@
+# مرحلة التجربة قبل الدومين: لا فهرسة لرابط workers.dev. تُحذف هذه القاعدة عند ربط الدومين
+/*
+  X-Robots-Tag: noindex, nofollow
+
 /_astro/*
   Cache-Control: public, max-age=31536000, immutable
 

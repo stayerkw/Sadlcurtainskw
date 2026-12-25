@@ -7,8 +7,10 @@
     "not_found_handling": "404-page",
     "html_handling": "auto-trailing-slash"
   },
-  // الموقع يظهر على دومينه فقط، بلا نسخة ثانية على workers.dev قد يفهرسها جوجل
-  "workers_dev": false,
-  "preview_urls": false,
-  "routes": [{ "pattern": "sadlcurtainskw.com", "custom_domain": true }]
+  // مرحلة التجربة: الموقع على رابط workers.dev، وpublic/_headers يمنع فهرسته.
+  // عند شراء الدومين: workers_dev إلى false، وأضف
+  // "routes": [{ "pattern": "sadlcurtainskw.com", "custom_domain": true }]
+  // واحذف قاعدة noindex العامة من public/_headers
+  "workers_dev": true,
+  "preview_urls": false
 }

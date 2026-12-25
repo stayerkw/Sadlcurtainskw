@@ -2,13 +2,16 @@
 
 موقع متخصص بستائر الويفي: Astro ثابت، ولوحة تحكم عربية (Sveltia CMS)، والاستضافة مجانية على Cloudflare Workers. GitHub يحفظ الملفات ويبني الموقع ثم يرفعه إلى Cloudflare مع كل تعديل، وكل صباح للأعمال المجدولة.
 
-## التشغيل لأول مرة
+## التشغيل لأول مرة (مرحلة التجربة)
 
-1. **الدومين على Cloudflare:** احجز `sadlcurtainskw.com` من Cloudflare (Domain Registration)، أو احجزه من أي مسجّل وأضفه إلى Cloudflare ثم غيّر خوادم الأسماء إلى خوادم Cloudflare.
-2. **مفتاح النشر:** في Cloudflare افتح My Profile ثم API Tokens ثم Create Token، واختر قالب **Edit Cloudflare Workers**، وحدد الحساب والدومين، ثم Create Token. انسخ المفتاح، ولا ترسله في أي محادثة.
-3. **رقم الحساب:** من صفحة Workers & Pages انسخ Account ID.
-4. **في GitHub:** Settings ثم Secrets and variables ثم Actions ثم New repository secret، وأضف سرّين: `CLOUDFLARE_API_TOKEN` بالمفتاح، و`CLOUDFLARE_ACCOUNT_ID` برقم الحساب.
-5. من تبويب Actions شغّل «نشر الموقع». يظهر الموقع على الدومين خلال دقائق.
+1. **مفتاح النشر:** في Cloudflare افتح My Profile ثم API Tokens ثم Create Token، واختر قالب **Edit Cloudflare Workers**، وحدد حسابك، ثم Create Token. انسخ المفتاح، ولا ترسله في أي محادثة.
+2. **رقم الحساب:** من صفحة Workers & Pages انسخ Account ID.
+3. **في GitHub:** Settings ثم Secrets and variables ثم Actions ثم New repository secret، وأضف سرّين: `CLOUDFLARE_API_TOKEN` بالمفتاح، و`CLOUDFLARE_ACCOUNT_ID` برقم الحساب.
+4. من تبويب Actions شغّل «نشر الموقع». يظهر على `sadl-curtains.<اسم حسابك>.workers.dev`، وجوجل ممنوع من فهرسته.
+
+## عند شراء الدومين
+
+احجز `sadlcurtainskw.com` من Cloudflare، ثم عدّل `wrangler.jsonc` و`public/_headers` كما تشرح التعليقات داخلهما.
 
 ## لوحة التحكم
 
