@@ -1,20 +1,18 @@
 # سدل للستائر
 
-موقع متخصص بستائر الويفي: Astro ثابت بلا خادم، ولوحة تحكم عربية (Sveltia CMS)، ونشر مجاني على GitHub Pages.
+موقع متخصص بستائر الويفي: Astro ثابت، ولوحة تحكم عربية (Sveltia CMS)، والاستضافة مجانية على Cloudflare Workers. GitHub يحفظ الملفات ويبني الموقع ثم يرفعه إلى Cloudflare مع كل تعديل، وكل صباح للأعمال المجدولة.
 
-## النشر وربط الدومين
+## التشغيل لأول مرة
 
-1. Settings ثم Pages، واختر Source: **GitHub Actions**.
-2. في الصفحة نفسها اكتب `sadlcurtainskw.com` في Custom domain واضغط Save.
-3. عند مسجّل الدومين احذف سجلات A القديمة للاسم `@`، ثم أضف أربعة سجلات A للاسم `@`: `185.199.108.153` و`185.199.109.153` و`185.199.110.153` و`185.199.111.153`، وسجل CNAME للاسم `www` قيمته `stayerkw.github.io`.
-4. من تبويب Actions شغّل «نشر الموقع».
-5. بعد نجاح فحص الدومين فعّل Enforce HTTPS.
-
-الموقع لا يُنشر قبل الخطوة 2. بعدها يُنشر تلقائياً مع كل تعديل.
+1. **الدومين على Cloudflare:** احجز `sadlcurtainskw.com` من Cloudflare (Domain Registration)، أو احجزه من أي مسجّل وأضفه إلى Cloudflare ثم غيّر خوادم الأسماء إلى خوادم Cloudflare.
+2. **مفتاح النشر:** في Cloudflare افتح My Profile ثم API Tokens ثم Create Token، واختر قالب **Edit Cloudflare Workers**، وحدد الحساب والدومين، ثم Create Token. انسخ المفتاح، ولا ترسله في أي محادثة.
+3. **رقم الحساب:** من صفحة Workers & Pages انسخ Account ID.
+4. **في GitHub:** Settings ثم Secrets and variables ثم Actions ثم New repository secret، وأضف سرّين: `CLOUDFLARE_API_TOKEN` بالمفتاح، و`CLOUDFLARE_ACCOUNT_ID` برقم الحساب.
+5. من تبويب Actions شغّل «نشر الموقع». يظهر الموقع على الدومين خلال دقائق.
 
 ## لوحة التحكم
 
-`/admin/` والدخول برمز GitHub.
+`sadlcurtainskw.com/admin/` والدخول برمز GitHub، والتعديلات تُحفظ في المستودع ثم تُنشر تلقائياً.
 
 - **أعمالنا:** أضف صور الستائر. صفحة «أعمالنا» لا تظهر في القائمة ولا في جوجل حتى أول عمل.
 - **الأقمشة:** صورة حقيقية تحل محل الرسم، والنصوص.

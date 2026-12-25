@@ -10,35 +10,24 @@ on:
 
 permissions:
   contents: read
-  pages: write
-  id-token: write
 
 concurrency:
-  group: pages
+  group: deploy
   cancel-in-progress: true
 
 jobs:
-  build:
+  deploy:
     runs-on: ubuntu-latest
-    outputs:
-      ready: ${{ steps.ready.outputs.ready }}
     steps:
       - uses: actions/checkout@v4
-      - id: pages
-        uses: actions/configure-pages@v5
-        continue-on-error: true
-      # لا يُنشر الموقع إلا على دومينه. قبل ربطه تتوقف الخطوات هنا بهدوء،
-      # لأن GitHub يعرض المستودع بلا دومين داخل دومين موقع الحساب الرئيسي
+      # لا شيء يُنشر قبل إضافة مفتاحي Cloudflare في إعدادات المستودع (README)
       - id: ready
         env:
-          HOST: ${{ steps.pages.outputs.host }}
-          BASE: ${{ steps.pages.outputs.base_path }}
+          TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          ACCOUNT: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
         run: |
-          if [ "$HOST" = "sadlcurtainskw.com" ] && [ -z "${BASE%/}" ]; then
-            echo "ready=true" >> "$GITHUB_OUTPUT"
-          else
-            echo "::notice::لم يُنشر الموقع بعد: اربط sadlcurtainskw.com من Settings ثم Pages، ثم شغّل «نشر الموقع» من Actions"
-          fi
+          if [ -n "$TOKEN" ] && [ -n "$ACCOUNT" ]; then echo "ready=true" >> "$GITHUB_OUTPUT"
+          else echo "::notice::لم يُنشر الموقع: أضف CLOUDFLARE_API_TOKEN وCLOUDFLARE_ACCOUNT_ID في Settings ثم Secrets and variables ثم Actions"; fi
       - if: steps.ready.outputs.ready == 'true'
         uses: actions/setup-node@v4
         with: { node-version: 22, cache: npm }
@@ -52,27 +41,17 @@ jobs:
           restore-keys: astro-
       - if: steps.ready.outputs.ready == 'true'
         run: npm run build
-        env:
-          BASE_PATH: ${{ steps.pages.outputs.base_path }}
       # يمنع النشر إذا خرجت صفحة عن عرض الجوال أو اختفى شريط التواصل
       - if: steps.ready.outputs.ready == 'true'
         run: npx playwright install --with-deps --only-shell chromium
       - if: steps.ready.outputs.ready == 'true'
         run: npm run check:mobile
       - if: steps.ready.outputs.ready == 'true'
-        uses: actions/upload-pages-artifact@v3
-        with: { path: ./dist }
-
-  deploy:
-    needs: build
-    if: needs.build.outputs.ready == 'true'
-    runs-on: ubuntu-latest
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
-    steps:
-      - id: deployment
-        uses: actions/deploy-pages@v4
+        uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          command: deploy
 
   # GitHub يوقف الجدول بعد 60 يومًا بلا تعديلات؛ هذه الخطوة تبقيه فعالًا
   keepalive:

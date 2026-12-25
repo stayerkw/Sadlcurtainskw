@@ -1,11 +1,10 @@
 import type { APIRoute } from 'astro';
 import { business } from '../../data/business';
 /**
- * إعداد لوحة التحكم (Sveltia CMS). اسم المستودع ورابط الموقع يُكتبان تلقائيًا عند النشر من GitHub،
- * فلا حاجة لتعديل أي ملف. أسماء الحقول (name) مطابقة لـ src/content.config.ts فلا تُغيَّر.
+ * إعداد لوحة التحكم (Sveltia CMS). المستودع ثابت هنا لأن الموقع يُبنى على GitHub ويُستضاف على Cloudflare. أسماء الحقول (name) مطابقة لـ src/content.config.ts فلا تُغيَّر.
  */
-const repo = process.env.GITHUB_REPOSITORY ?? 'owner/owner.github.io';
-const branch = process.env.GITHUB_REF_NAME ?? 'main';
+const repo = 'stayerkw/Sadlcurtainskw';
+const branch = 'main';
 
 const pageFields = `
       - {label: "الاسم في القوائم", name: "title", widget: "string"}
